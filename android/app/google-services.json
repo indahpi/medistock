@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "614100295112",
+    "project_id": "medistock-bb2f4",
+    "storage_bucket": "medistock-bb2f4.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:614100295112:android:816ea3dcbe90461c6634fd",
+        "android_client_info": {
+          "package_name": "com.example.medistock"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB0Kyh3vq6Efj8JcYpYbEHZRCylM3H2o_w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
