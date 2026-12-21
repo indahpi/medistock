@@ -6,7 +6,10 @@ class CustomButton extends StatelessWidget {
   final bool loading;
 
   const CustomButton({
-    super.key, required this.label, this.onPressed, this.loading = false,
+    super.key,
+    required this.label,
+    this.onPressed,
+    this.loading = false,
   });
 
   @override
@@ -16,9 +19,12 @@ class CustomButton extends StatelessWidget {
       child: FilledButton(
         onPressed: loading ? null : onPressed,
         child: loading
-          ? const SizedBox(height: 22, width: 22,
-              child: CircularProgressIndicator(strokeWidth: 2))
-          : Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+            ? const SizedBox(
+                height: 22,
+                width: 22,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
       ),
     );
   }

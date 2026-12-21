@@ -43,6 +43,7 @@ class DashboardController extends GetxController {
       }
     } catch (_) {
       if (generation == _generation) {
+        data.value = null;
         error.value = 'Data belum dapat dimuat. Periksa koneksi, data, dan Firestore Rules.';
       }
     } finally {

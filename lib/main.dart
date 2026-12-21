@@ -6,7 +6,7 @@ import 'bindings/initial_binding.dart';
 import 'firebase_options.dart';
 import 'routes/app_pages.dart';
 import 'routes/app_routes.dart';
-import 'theme/app_theme.dart';
+import 'themes/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,21 +17,23 @@ Future<void> main() async {
     runApp(const MediStockApp());
   } catch (error) {
     debugPrint('Gagal menginisialisasi Firebase: $error');
-    runApp(const MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        body: Center(
-          child: Padding(
-            padding: EdgeInsets.all(24),
-            child: Text(
-              'Firebase belum dapat diinisialisasi. Periksa konfigurasi '
-              'FlutterFire dan jalankan aplikasi pada Android.',
-              textAlign: TextAlign.center,
+    runApp(
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          body: Center(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Text(
+                'Firebase belum dapat diinisialisasi. Periksa konfigurasi '
+                'FlutterFire dan jalankan aplikasi pada Android.',
+                textAlign: TextAlign.center,
+              ),
             ),
           ),
         ),
       ),
-    ));
+    );
   }
 }
 

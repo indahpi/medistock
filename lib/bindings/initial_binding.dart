@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+
 import '../controllers/navigation_controller.dart';
 import '../services/local_database_service.dart';
 import 'auth_binding.dart';

@@ -21,11 +21,13 @@ class UserModel {
   }
 
   Map<String, dynamic> toMap() => {
-        'name': name,
-        'email': email,
-        'pharmacyName': pharmacyName,
-      };
+    'name': name,
+    'email': email,
+    'pharmacyName': pharmacyName,
+  };
 
-  bool get isComplete => name.trim().isNotEmpty &&
-      pharmacyName.trim().isNotEmpty && email.trim().isNotEmpty;
+  bool get isComplete =>
+      name.trim().isNotEmpty &&
+      pharmacyName.trim().isNotEmpty &&
+      email.trim().isNotEmpty;
 }

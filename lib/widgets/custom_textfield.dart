@@ -12,9 +12,16 @@ class CustomTextfield extends StatelessWidget {
   final bool enabled;
 
   const CustomTextfield({
-    super.key, required this.controller, required this.label,
-    this.hint, this.icon, this.suffixIcon, this.keyboardType,
-    this.obscureText = false, this.validator, this.enabled = true,
+    super.key,
+    required this.controller,
+    required this.label,
+    this.hint,
+    this.icon,
+    this.suffixIcon,
+    this.keyboardType,
+    this.obscureText = false,
+    this.validator,
+    this.enabled = true,
   });
 
   @override

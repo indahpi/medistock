@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 
 import '../models/user_model.dart';
+import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
 import 'navigation_controller.dart';
 
@@ -24,14 +25,24 @@ class AuthController extends GetxController {
   void onInit() {
     super.onInit();
     // Firebase sendiri mempertahankan sesi; tidak menyimpan password lokal.
-    _subscription = _service.authChanges.listen((account) {
-      if (!busy.value) {
-        unawaited(_syncAccount(account));
-      }
-    }, onError: (Object e) {
-      initializing.value = false;
-      error.value = 'Sesi tidak dapat diperiksa. Silakan coba kembali.';
-    });
+    _subscription = _service.authChanges.listen(
+      (account) {
+        if (!busy.value) {
+          final hadAccount = user.value != null;
+          unawaited(
+            _syncAccount(account).then((_) {
+              if (hadAccount && account == null && user.value == null) {
+                Get.offAllNamed(AppRoutes.login);
+              }
+            }),
+          );
+        }
+      },
+      onError: (Object e) {
+        initializing.value = false;
+        error.value = 'Sesi tidak dapat diperiksa. Silakan coba kembali.';
+      },
+    );
   }
 
   Future<void> _syncAccount(User? account) async {
@@ -100,12 +111,15 @@ class AuthController extends GetxController {
       profileError.value = '';
       try {
         profile.value = await _service.saveProfile(
-          user: account, name: name, pharmacyName: pharmacyName,
+          user: account,
+          name: name,
+          pharmacyName: pharmacyName,
         );
       } catch (_) {
         // Akun Auth mungkin berhasil dibuat walaupun penyimpanan profil gagal.
         // AuthGate akan meminta pengguna melengkapi profil; jangan daftar ulang.
-        error.value = 'Akun dibuat, tetapi profil belum tersimpan. Lengkapi profil.';
+        error.value =
+            'Akun dibuat, tetapi profil belum tersimpan. Lengkapi profil.';
       } finally {
         initializing.value = false;
       }
@@ -128,7 +142,9 @@ class AuthController extends GetxController {
     error.value = '';
     try {
       final newProfile = await _service.saveProfile(
-        user: account, name: name, pharmacyName: pharmacyName,
+        user: account,
+        name: name,
+        pharmacyName: pharmacyName,
       );
       if (_service.currentUser?.uid == account.uid) {
         profile.value = newProfile;
@@ -149,7 +165,7 @@ class AuthController extends GetxController {
       await _service.signOut();
       await _syncAccount(null);
       // Kembali ke gate login sekaligus membuang halaman tambahan dari stack.
-      Get.offAllNamed('/login');
+      Get.offAllNamed(AppRoutes.login);
     } catch (_) {
       error.value = 'Gagal keluar. Silakan coba lagi.';
     } finally {

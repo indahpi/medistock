@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../controllers/auth_controller.dart';
 import '../controllers/navigation_controller.dart';
 import '../views/auth/auth_gate.dart';
@@ -12,25 +13,69 @@ class AppPages {
   static final pages = <GetPage>[
     GetPage(name: AppRoutes.login, page: () => const AuthGate()),
     GetPage(name: AppRoutes.register, page: () => const RegisterPage()),
-    GetPage(name: AppRoutes.main, page: () => const AuthGate(), middlewares: [_RequireSession()]),
-    GetPage(name: AppRoutes.dashboard, page: () => const _TabEntry(0), middlewares: [_RequireSession()]),
-    GetPage(name: AppRoutes.medicines, page: () => const _TabEntry(1), middlewares: [_RequireSession()]),
-    GetPage(name: AppRoutes.history, page: () => const _TabEntry(3), middlewares: [_RequireSession()]),
-    GetPage(name: AppRoutes.profile, page: () => const _TabEntry(4), middlewares: [_RequireSession()]),
-    GetPage(name: AppRoutes.alerts, page: () => const AlertPage(), middlewares: [_RequireSession()]),
+    GetPage(
+      name: AppRoutes.main,
+      page: () => const AuthGate(),
+      middlewares: [_RequireSession()],
+    ),
+    GetPage(
+      name: AppRoutes.dashboard,
+      page: () => const _TabEntry(0),
+      middlewares: [_RequireSession()],
+    ),
+    GetPage(
+      name: AppRoutes.medicines,
+      page: () => const _TabEntry(1),
+      middlewares: [_RequireSession()],
+    ),
+    GetPage(
+      name: AppRoutes.history,
+      page: () => const _TabEntry(3),
+      middlewares: [_RequireSession()],
+    ),
+    GetPage(
+      name: AppRoutes.profile,
+      page: () => const _TabEntry(4),
+      middlewares: [_RequireSession()],
+    ),
+    GetPage(
+      name: AppRoutes.alerts,
+      page: () => const AlertPage(),
+      middlewares: [_RequireSession()],
+    ),
     // TODO Orang 2/3: ganti dengan halaman aktual beserta binding modul.
-    GetPage(name: AppRoutes.medicineDetail, page: () => const PlaceholderPage(
-      title: 'Detail obat', standalone: true), middlewares: [_RequireSession()]),
-    GetPage(name: AppRoutes.medicineForm, page: () => const PlaceholderPage(
-      title: 'Form obat', standalone: true, message: 'Modul Orang 2: tambah dan edit obat.'),
-      middlewares: [_RequireSession()]),
-    GetPage(name: AppRoutes.scanner, page: () => const PlaceholderPage(
-      title: 'Scan barcode', standalone: true, message: 'Modul Orang 2: scan barcode kamera.'),
-      middlewares: [_RequireSession()]),
-    GetPage(name: AppRoutes.mutation, page: () => PlaceholderPage(
-      title: Get.arguments == 'out' ? 'Barang keluar' : 'Barang masuk',
-      standalone: true, message: 'Modul Orang 3: form mutasi stok.'),
-      middlewares: [_RequireSession()]),
+    GetPage(
+      name: AppRoutes.medicineDetail,
+      page: () => const PlaceholderPage(title: 'Detail obat', standalone: true),
+      middlewares: [_RequireSession()],
+    ),
+    GetPage(
+      name: AppRoutes.medicineForm,
+      page: () => const PlaceholderPage(
+        title: 'Form obat',
+        standalone: true,
+        message: 'Modul Orang 2: tambah dan edit obat.',
+      ),
+      middlewares: [_RequireSession()],
+    ),
+    GetPage(
+      name: AppRoutes.scanner,
+      page: () => const PlaceholderPage(
+        title: 'Scan barcode',
+        standalone: true,
+        message: 'Modul Orang 2: scan barcode kamera.',
+      ),
+      middlewares: [_RequireSession()],
+    ),
+    GetPage(
+      name: AppRoutes.mutation,
+      page: () => PlaceholderPage(
+        title: Get.arguments == 'out' ? 'Barang keluar' : 'Barang masuk',
+        standalone: true,
+        message: 'Modul Orang 3: form mutasi stok.',
+      ),
+      middlewares: [_RequireSession()],
+    ),
   ];
 }
 
