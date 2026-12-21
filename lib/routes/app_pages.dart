@@ -3,10 +3,13 @@ import 'package:get/get.dart';
 
 import '../controllers/auth_controller.dart';
 import '../controllers/navigation_controller.dart';
+import '../bindings/mutation_binding.dart';
 import '../views/auth/auth_gate.dart';
 import '../views/auth/register_page.dart';
 import '../views/alert_page.dart';
 import '../views/placeholder_page.dart';
+import '../views/mutation_form_page.dart';
+import '../views/mutation_history_page.dart';
 import 'app_routes.dart';
 
 class AppPages {
@@ -75,6 +78,16 @@ class AppPages {
         message: 'Modul Orang 3: form mutasi stok.',
       ),
       middlewares: [_RequireSession()],
+    ),
+    GetPage(
+      name: AppRoutes.mutationForm,
+      page: () => const MutationFormPage(),
+      binding: MutationBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.mutationHistory,
+      page: () => const MutationHistoryPage(),
+      binding: MutationBinding(),
     ),
   ];
 }
