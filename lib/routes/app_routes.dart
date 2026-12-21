@@ -11,4 +11,6 @@ class AppRoutes {
   static const scanner = '/scanner';
   static const profile = '/profile';
   static const alerts = '/alerts';
+  static const mutationForm = '/mutations/form';
+  static const mutationHistory = '/mutations/history';
 }
