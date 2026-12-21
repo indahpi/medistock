@@ -95,7 +95,7 @@ class AuthService {
       uid: user.uid,
       name: name.trim(),
       email: user.email ?? '',
-      pharmacyName: pharmacyName.trim(),
+      pharmacyName: 'Apotek Sehat',
     );
     await _firestore
         .collection('users')
