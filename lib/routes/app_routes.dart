@@ -10,4 +10,5 @@ class AppRoutes {
   static const history = '/history';
   static const scanner = '/scanner';
   static const profile = '/profile';
+  static const alerts = '/alerts';
 }

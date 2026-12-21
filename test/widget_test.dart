@@ -1,30 +1,27 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:medistock/main.dart';
+import 'package:medistock/controllers/navigation_controller.dart';
+import 'package:medistock/models/user_model.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('Navigasi berpindah dan dapat direset', () {
+    final navigation = NavigationController();
+    expect(navigation.selectedIndex.value, 0);
+    navigation.changeIndex(4);
+    expect(navigation.selectedIndex.value, 4);
+    navigation.changeIndex(8);
+    expect(navigation.selectedIndex.value, 4);
+    navigation.reset();
+    expect(navigation.selectedIndex.value, 0);
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('Profil pengguna memiliki data tanpa password', () {
+    final profile = UserModel.fromMap('test-uid', {
+      'name': 'Petugas',
+      'email': 'petugas@example.com',
+      'pharmacyName': 'Apotek Sehat',
+    });
+    expect(profile.isComplete, isTrue);
+    expect(profile.toMap().containsKey('password'), isFalse);
+    expect(profile.uid, 'test-uid');
   });
 }
