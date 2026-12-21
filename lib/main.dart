@@ -1,29 +1,52 @@
-import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import 'bindings/initial_binding.dart';
 import 'firebase_options.dart';
+import 'routes/app_pages.dart';
+import 'routes/app_routes.dart';
+import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-
-  runApp(const MyApp());
-}
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    runApp(const MediStockApp());
+  } catch (error) {
+    debugPrint('Gagal menginisialisasi Firebase: $error');
+    runApp(const MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
         body: Center(
-          child: Text('MediStock - Firebase Terhubung'),
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'Firebase belum dapat diinisialisasi. Periksa konfigurasi '
+              'FlutterFire dan jalankan aplikasi pada Android.',
+              textAlign: TextAlign.center,
+            ),
+          ),
         ),
       ),
+    ));
+  }
+}
+
+class MediStockApp extends StatelessWidget {
+  const MediStockApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return GetMaterialApp(
+      title: 'MediStock',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      initialBinding: InitialBinding(),
+      initialRoute: AppRoutes.login,
+      getPages: AppPages.pages,
     );
   }
 }
