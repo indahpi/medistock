@@ -6,10 +6,13 @@ import '../services/local_database_service.dart';
 class AuthBinding extends Bindings {
   @override
   void dependencies() {
-    Get.put<LocalDatabaseService>(
-      LocalDatabaseService(),
+    Get.put<AuthService>(
+      AuthService(
+        local: Get.find<LocalDatabaseService>(),
+      ),
       permanent: true,
     );
+
     Get.put<AuthController>(
       AuthController(Get.find<AuthService>()),
       permanent: true,
