@@ -1,3 +1,4 @@
+
 import 'dart:async';
 
 import 'package:get/get.dart';
@@ -166,6 +167,17 @@ class ObatController extends GetxController {
   // Mengubah filter kategori
   void filterKategori(String kategori) {
     kategoriTerpilih.value = kategori;
+  }
+
+  // Mencari obat berdasarkan hasil scan barcode
+  Future<ObatModel?> cariBarcode(String barcode) async {
+    final kode = barcode.trim();
+
+    if (kode.isEmpty) {
+      return null;
+    }
+
+    return await _service.cariBarcode(uid, kode);
   }
 
   @override
