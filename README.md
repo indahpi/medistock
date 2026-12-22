@@ -27,5 +27,7 @@ MediStock merupakan aplikasi mobile untuk membantu pemilik dan pengelola Apotek 
 
 # Kelompok 4B
 Viorenza Agustina Rahayu  3337240039
+
 Risalah Keishatora        3337340041
+
 Indah Purnamawati         3337240043
