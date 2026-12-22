@@ -172,6 +172,41 @@ class AuthController extends GetxController {
     }
   }
 
+  Future<bool> updateProfileName(String name) async {
+    if (busy.value) return false;
+    final cleanName = name.trim();
+    final account = _service.currentUser;
+    final previous = profile.value;
+    error.value = '';
+    if (cleanName.isEmpty) {
+      error.value = 'Nama wajib diisi.';
+      return false;
+    }
+    if (account == null || previous?.uid != account.uid) {
+      error.value = 'Sesi tidak valid. Silakan masuk kembali.';
+      return false;
+    }
+    if (previous?.name == cleanName) return true;
+    busy.value = true;
+    try {
+      final updated = await _service.updateProfileName(
+        uid: account.uid,
+        name: cleanName,
+      );
+      if (_service.currentUser?.uid != account.uid ||
+          profile.value?.uid != account.uid) {
+        return false;
+      }
+      profile.value = updated;
+      return true;
+    } catch (_) {
+      error.value = 'Nama gagal disimpan. Periksa koneksi dan Rules Firestore.';
+      return false;
+    } finally {
+      busy.value = false;
+    }
+  }
+
   Future<void> logout() async {
     if (busy.value) return;
     busy.value = true;
