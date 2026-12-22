@@ -1,4 +1,5 @@
-import 'package:path/path.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 import '../models/stock_mutation.dart';
 
@@ -12,23 +13,75 @@ class MutationResult {
   const MutationResult({
     required this.success,
     required this.message,
-    required this.updatedStock,
-    required this.isLowStock,
+    this.updatedStock = 0,
+    this.isLowStock = false,
     this.mutation,
   });
 }
 
-class MutationService {
-  static const String _dbName = 'medistock_mutations.db';
-  static const String _tableName = 'stock_mutations';
+class MedicineOption {
+  final String id;
+  final String nama;
+  final String kategori;
+  final int stok;
+  final int stokMinimum;
+  final String satuan;
+  final num harga;
+  final String? barcode;
+  final DateTime? tanggalKadaluarsa;
+  final String? deskripsi;
 
+  const MedicineOption({
+    required this.id,
+    required this.nama,
+    this.kategori = '',
+    required this.stok,
+    required this.stokMinimum,
+    this.satuan = '',
+    this.harga = 0,
+    this.barcode,
+    this.tanggalKadaluarsa,
+    this.deskripsi,
+  });
+
+  factory MedicineOption.fromSnapshot(DocumentSnapshot snap) {
+  final raw = snap.data();
+  final data = raw is Map<String, dynamic> ? raw : <String, dynamic>{};
+  final exp = data['tanggalKadaluarsa'];
+  DateTime? parsedExp;
+  if (exp is Timestamp) {
+    parsedExp = exp.toDate();
+  } else if (exp is String && exp.isNotEmpty) {
+    parsedExp = DateTime.tryParse(exp);
+  }
+
+  return MedicineOption(
+    id: snap.id,
+    nama: (data['nama'] ?? '').toString(),
+    kategori: (data['kategori'] ?? '').toString(),
+    stok: (data['stok'] as num?)?.toInt() ?? 0,
+    stokMinimum: (data['stokMinimum'] as num?)?.toInt() ?? 0,
+    satuan: (data['satuan'] ?? '').toString(),
+    harga: (data['harga'] as num?) ?? 0,
+    barcode: data['barcode']?.toString(),
+    tanggalKadaluarsa: parsedExp,
+    deskripsi: data['deskripsi']?.toString(),
+  );
+}
+}
+
+class MutationService {
+  static const String _tableName = 'stock_mutations';
+  static const String _medicineCollection = 'medicines';
+  static const String _mutationCollection = 'stock_mutations';
+
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   Database? _db;
 
-  Future<Database> get database async {
+  Future<Database> _database() async {
     if (_db != null) return _db!;
     final dbPath = await getDatabasesPath();
-    final path = join(dbPath, _dbName);
-
+    final path = p.join(dbPath, 'medistock_cache.db');
     _db = await openDatabase(
       path,
       version: 1,
@@ -36,12 +89,12 @@ class MutationService {
         await db.execute('''
           CREATE TABLE $_tableName (
             id TEXT PRIMARY KEY,
-            medicine_id TEXT NOT NULL,
-            medicine_name TEXT NOT NULL,
+            medicineId TEXT NOT NULL,
+            medicineName TEXT NOT NULL,
             type TEXT NOT NULL,
             quantity INTEGER NOT NULL,
             note TEXT,
-            created_at TEXT NOT NULL
+            createdAt TEXT NOT NULL
           )
         ''');
       },
@@ -49,24 +102,40 @@ class MutationService {
     return _db!;
   }
 
-  Future<List<StockMutation>> getCachedMutations({String? medicineId}) async {
-    final db = await database;
-    final rows = medicineId == null
-        ? await db.query(_tableName, orderBy: 'created_at DESC')
-        : await db.query(
-            _tableName,
-            where: 'medicine_id = ?',
-            whereArgs: [medicineId],
-            orderBy: 'created_at DESC',
-          );
-
-    return rows.map((row) => StockMutation.fromMap(row)).toList();
+  Stream<List<MedicineOption>> watchMedicines() {
+    return _firestore
+        .collection(_medicineCollection)
+        .orderBy('nama')
+        .snapshots()
+        .map((snap) => snap.docs.map(MedicineOption.fromSnapshot).toList());
   }
 
-  Future<void> cacheMutations(List<StockMutation> mutations) async {
-    final db = await database;
+  Future<List<StockMutation>> getCachedMutations() async {
+    final db = await _database();
+    final rows = await db.query(_tableName, orderBy: 'createdAt DESC');
+    return rows.map(StockMutation.fromMap).toList();
+  }
+
+  Future<List<StockMutation>> fetchRemoteMutations({int limit = 50}) async {
+    final snap = await _firestore
+        .collection(_mutationCollection)
+        .orderBy('createdAt', descending: true)
+        .limit(limit)
+        .get();
+
+    final items = snap.docs.map((doc) {
+      final data = Map<String, dynamic>.from(doc.data());
+      data['id'] = doc.id;
+      final createdAt = data['createdAt'];
+      if (createdAt is Timestamp) {
+        data['createdAt'] = createdAt.toDate().toIso8601String();
+      }
+      return StockMutation.fromMap(data);
+    }).toList();
+
+    final db = await _database();
     final batch = db.batch();
-    for (final item in mutations) {
+    for (final item in items) {
       batch.insert(
         _tableName,
         item.toMap(),
@@ -74,64 +143,110 @@ class MutationService {
       );
     }
     await batch.commit(noResult: true);
+    return items;
   }
 
-  Future<MutationResult> processMutation({
+  Future<MutationResult> processMutationTransactional({
     required String medicineId,
-    required String medicineName,
     required String type,
     required int quantity,
-    required int currentStock,
-    required int minimumStock,
     String? note,
   }) async {
     if (quantity <= 0) {
-      return MutationResult(
+      return const MutationResult(
         success: false,
         message: 'Jumlah mutasi harus lebih dari 0.',
-        updatedStock: currentStock,
-        isLowStock: currentStock <= minimumStock,
       );
     }
 
-    if (type == 'OUT' && quantity > currentStock) {
+    final normalizedType = type.toUpperCase();
+    if (normalizedType != 'IN' && normalizedType != 'OUT') {
+      return const MutationResult(
+        success: false,
+        message: 'Tipe mutasi tidak valid.',
+      );
+    }
+
+    try {
+      final medRef = _firestore.collection(_medicineCollection).doc(medicineId);
+      final mutRef = _firestore.collection(_mutationCollection).doc();
+      final now = DateTime.now();
+
+      late StockMutation savedMutation;
+      late int nextStock;
+      late int minStock;
+
+      await _firestore.runTransaction((tx) async {
+        final medSnap = await tx.get(medRef);
+        if (!medSnap.exists) {
+          throw StateError('Data obat tidak ditemukan di Firestore.');
+        }
+
+        final data = medSnap.data() ?? <String, dynamic>{};
+        final currentStock = (data['stok'] as num?)?.toInt() ?? 0;
+        minStock = (data['stokMinimum'] as num?)?.toInt() ?? 0;
+        final medName = (data['nama'] ?? '').toString();
+
+        if (normalizedType == 'OUT' && quantity > currentStock) {
+          throw StateError(
+            'Stok tidak mencukupi (tersedia: $currentStock, keluar: $quantity).',
+          );
+        }
+
+        nextStock = normalizedType == 'IN'
+            ? currentStock + quantity
+            : currentStock - quantity;
+
+        savedMutation = StockMutation(
+          id: mutRef.id,
+          medicineId: medicineId,
+          medicineName: medName,
+          type: normalizedType,
+          quantity: quantity,
+          note: (note == null || note.trim().isEmpty) ? null : note.trim(),
+          createdAt: now,
+        );
+
+        tx.update(medRef, {
+          'stok': nextStock,
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+
+        tx.set(mutRef, {
+          'id': mutRef.id,
+          'medicineId': medicineId,
+          'medicineName': medName,
+          'type': normalizedType,
+          'quantity': quantity,
+          'note': savedMutation.note,
+          'createdAt': Timestamp.fromDate(now),
+        });
+      });
+
+      final db = await _database();
+      await db.insert(
+        _tableName,
+        savedMutation.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+
+      final isLowStock = nextStock <= minStock;
+      return MutationResult(
+        success: true,
+        message: isLowStock
+            ? 'Mutasi tersimpan. Peringatan: stok $nextStock <= batas minimum ($minStock).'
+            : 'Mutasi tersimpan. Stok terbaru: $nextStock.',
+        updatedStock: nextStock,
+        isLowStock: isLowStock,
+        mutation: savedMutation,
+      );
+    } on StateError catch (e) {
+      return MutationResult(success: false, message: e.message);
+    } catch (e) {
       return MutationResult(
         success: false,
-        message: 'Stok tidak mencukupi (tersedia: $currentStock).',
-        updatedStock: currentStock,
-        isLowStock: currentStock <= minimumStock,
+        message: 'Gagal memproses transaksi mutasi: $e',
       );
     }
-
-    final updatedStock =
-        type == 'IN' ? currentStock + quantity : currentStock - quantity;
-    final isLowStock = updatedStock <= minimumStock;
-
-    final mutation = StockMutation(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
-      medicineId: medicineId,
-      medicineName: medicineName,
-      type: type,
-      quantity: quantity,
-      note: (note == null || note.trim().isEmpty) ? null : note.trim(),
-      createdAt: DateTime.now(),
-    );
-
-    final db = await database;
-    await db.insert(
-      _tableName,
-      mutation.toMap(),
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
-
-    return MutationResult(
-      success: true,
-      message: type == 'IN'
-          ? 'Barang masuk berhasil dicatat.'
-          : 'Barang keluar berhasil dicatat.',
-      updatedStock: updatedStock,
-      isLowStock: isLowStock,
-      mutation: mutation,
-    );
   }
 }

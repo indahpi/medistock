@@ -6,6 +6,7 @@ import 'bindings/initial_binding.dart';
 import 'firebase_options.dart';
 import 'routes/app_pages.dart';
 import 'routes/app_routes.dart';
+import 'services/notification_service.dart';
 import 'themes/app_theme.dart';
 
 Future<void> main() async {
@@ -14,6 +15,7 @@ Future<void> main() async {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
+    await NotificationService.instance.init();
     runApp(const MediStockApp());
   } catch (error) {
     debugPrint('Gagal menginisialisasi Firebase: $error');
