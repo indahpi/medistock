@@ -79,7 +79,7 @@ class _MutationFormPageState extends State<MutationFormPage> {
                 )
               else
                 DropdownButtonFormField<String>(
-                  value: selected?.id,
+                  initialValue: selected?.id,
                   decoration: const InputDecoration(
                     labelText: 'Pilih Obat',
                     border: OutlineInputBorder(),

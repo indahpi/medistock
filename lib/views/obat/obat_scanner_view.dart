@@ -1,10 +1,7 @@
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-
 import '../../controllers/obat_controller.dart';
 import 'obat_detail_view.dart';
 
@@ -12,8 +9,7 @@ class ObatScannerView extends StatefulWidget {
   const ObatScannerView({super.key});
 
   @override
-  State<ObatScannerView> createState() =>
-      _ObatScannerViewState();
+  State<ObatScannerView> createState() => _ObatScannerViewState();
 }
 
 class _ObatScannerViewState extends State<ObatScannerView> {
@@ -21,11 +17,9 @@ class _ObatScannerViewState extends State<ObatScannerView> {
   static const Color backgroundColor = Color(0xFFF6F8F7);
   static const Color textColor = Color(0xFF1F2937);
 
-  final ObatController obatController =
-      Get.find<ObatController>();
+  final ObatController obatController = Get.find<ObatController>();
 
-  final MobileScannerController scannerController =
-      MobileScannerController(
+  final MobileScannerController scannerController = MobileScannerController(
     detectionSpeed: DetectionSpeed.noDuplicates,
     facing: CameraFacing.back,
   );
@@ -105,9 +99,7 @@ class _ObatScannerViewState extends State<ObatScannerView> {
       if (!mounted) return;
 
       if (obat != null) {
-        await Get.to(
-          () => ObatDetailView(obatId: obat.id),
-        );
+        await Get.to(() => ObatDetailView(obatId: obat.id));
       } else {
         await Get.dialog<void>(
           AlertDialog(
@@ -116,25 +108,20 @@ class _ObatScannerViewState extends State<ObatScannerView> {
             ),
             title: Text(
               'Obat Tidak Ditemukan',
-              style: GoogleFonts.poppins(
-                fontSize: 17,
-                fontWeight: FontWeight.w600,
-              ),
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
             ),
             content: Text(
               'Barcode $kode belum terdaftar.\n\n'
               'Silakan tambahkan obat secara manual '
               'melalui halaman daftar obat.',
-              style: GoogleFonts.poppins(
-                fontSize: 13,
-              ),
+              style: TextStyle(fontSize: 13),
             ),
             actions: [
               TextButton(
                 onPressed: () => Get.back(),
                 child: Text(
                   'Scan Lagi',
-                  style: GoogleFonts.poppins(
+                  style: TextStyle(
                     color: primaryColor,
                     fontWeight: FontWeight.w600,
                   ),
@@ -151,22 +138,15 @@ class _ObatScannerViewState extends State<ObatScannerView> {
         AlertDialog(
           title: Text(
             'Pencarian Gagal',
-            style: GoogleFonts.poppins(
-              fontWeight: FontWeight.w600,
-            ),
+            style: TextStyle(fontWeight: FontWeight.w600),
           ),
           content: Text(
             'Gagal mencari data obat. '
             'Periksa koneksi internet dan coba lagi.',
-            style: GoogleFonts.poppins(
-              fontSize: 13,
-            ),
+            style: TextStyle(fontSize: 13),
           ),
           actions: [
-            TextButton(
-              onPressed: () => Get.back(),
-              child: const Text('Tutup'),
-            ),
+            TextButton(onPressed: () => Get.back(), child: const Text('Tutup')),
           ],
         ),
       );
@@ -206,7 +186,7 @@ class _ObatScannerViewState extends State<ObatScannerView> {
           ),
           title: Text(
             'Masukkan Barcode',
-            style: GoogleFonts.poppins(
+            style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w600,
             ),
@@ -218,17 +198,12 @@ class _ObatScannerViewState extends State<ObatScannerView> {
             },
             onFieldSubmitted: (value) {
               if (value.trim().isNotEmpty) {
-                Navigator.of(dialogContext).pop(
-                  value.trim(),
-                );
+                Navigator.of(dialogContext).pop(value.trim());
               }
             },
             decoration: InputDecoration(
               hintText: 'Masukkan kode barcode',
-              prefixIcon: const Icon(
-                Icons.qr_code_2,
-                color: primaryColor,
-              ),
+              prefixIcon: const Icon(Icons.qr_code_2, color: primaryColor),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -248,9 +223,7 @@ class _ObatScannerViewState extends State<ObatScannerView> {
               ),
               onPressed: () {
                 if (kode.trim().isNotEmpty) {
-                  Navigator.of(dialogContext).pop(
-                    kode.trim(),
-                  );
+                  Navigator.of(dialogContext).pop(kode.trim());
                 }
               },
               child: const Text('Cari Obat'),
@@ -294,10 +267,7 @@ class _ObatScannerViewState extends State<ObatScannerView> {
     } catch (_) {
       if (!mounted) return;
 
-      Get.snackbar(
-        'Kamera Tidak Tersedia',
-        'Tidak dapat mengganti kamera.',
-      );
+      Get.snackbar('Kamera Tidak Tersedia', 'Tidak dapat mengganti kamera.');
     }
   }
 
@@ -313,10 +283,7 @@ class _ObatScannerViewState extends State<ObatScannerView> {
         centerTitle: true,
         title: Text(
           'Scan Barcode',
-          style: GoogleFonts.poppins(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-          ),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
         ),
       ),
 
@@ -328,7 +295,7 @@ class _ObatScannerViewState extends State<ObatScannerView> {
               Text(
                 'Scan Barcode Obat',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
+                style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                   color: textColor,
@@ -341,7 +308,7 @@ class _ObatScannerViewState extends State<ObatScannerView> {
                 'Arahkan kamera ke barcode '
                 'pada kemasan obat.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
+                style: TextStyle(
                   fontSize: 12,
                   color: Colors.grey.shade600,
                 ),
@@ -357,8 +324,7 @@ class _ObatScannerViewState extends State<ObatScannerView> {
               // KONTROL KAMERA
               if (_kameraDidukung)
                 Row(
-                  mainAxisAlignment:
-                      MainAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     _cameraButton(
                       icon: Icons.flashlight_on_outlined,
@@ -387,24 +353,19 @@ class _ObatScannerViewState extends State<ObatScannerView> {
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Row(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
-                      Icons.info_outline,
-                      color: primaryColor,
-                    ),
+                    const Icon(Icons.info_outline, color: primaryColor),
 
                     const SizedBox(width: 12),
 
                     Expanded(
                       child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'Petunjuk Scan',
-                            style: GoogleFonts.poppins(
+                            style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: primaryColor,
@@ -418,7 +379,7 @@ class _ObatScannerViewState extends State<ObatScannerView> {
                             'jelas dan pencahayaan cukup. '
                             'Obat yang ditemukan akan '
                             'ditampilkan secara otomatis.',
-                            style: GoogleFonts.poppins(
+                            style: TextStyle(
                               fontSize: 12,
                               color: primaryColor,
                             ),
@@ -439,22 +400,18 @@ class _ObatScannerViewState extends State<ObatScannerView> {
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     foregroundColor: primaryColor,
-                    side: const BorderSide(
-                      color: primaryColor,
-                    ),
+                    side: const BorderSide(color: primaryColor),
                     shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  onPressed:
-                      _isProcessing || _isManualOpen
-                          ? null
-                          : _inputBarcodeManual,
+                  onPressed: _isProcessing || _isManualOpen
+                      ? null
+                      : _inputBarcodeManual,
                   icon: const Icon(Icons.keyboard),
                   label: Text(
                     'Masukkan Barcode Manual',
-                    style: GoogleFonts.poppins(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                     ),
@@ -514,20 +471,15 @@ class _ObatScannerViewState extends State<ObatScannerView> {
                           height: 160,
                           decoration: BoxDecoration(
                             border: Border.all(
-                              color: const Color(
-                                0xFF49DB94,
-                              ),
+                              color: const Color(0xFF49DB94),
                               width: 2.5,
                             ),
-                            borderRadius:
-                                BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(16),
                           ),
                           child: Center(
                             child: Container(
                               height: 2,
-                              color: const Color(
-                                0xFF49DB94,
-                              ),
+                              color: const Color(0xFF49DB94),
                             ),
                           ),
                         ),
@@ -551,7 +503,7 @@ class _ObatScannerViewState extends State<ObatScannerView> {
 
                             Text(
                               'Mencari obat...',
-                              style: GoogleFonts.poppins(
+                              style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 13,
                               ),
@@ -590,7 +542,7 @@ class _ObatScannerViewState extends State<ObatScannerView> {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(
+              style: TextStyle(
                 color: Colors.white,
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
@@ -602,10 +554,7 @@ class _ObatScannerViewState extends State<ObatScannerView> {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(
-                color: Colors.white70,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: Colors.white70, fontSize: 12),
             ),
 
             if (showRetry) ...[
@@ -623,9 +572,7 @@ class _ObatScannerViewState extends State<ObatScannerView> {
                 },
                 child: const Text(
                   'Coba Lagi',
-                  style: TextStyle(
-                    color: Colors.white,
-                  ),
+                  style: TextStyle(color: Colors.white),
                 ),
               ),
             ],
@@ -647,13 +594,8 @@ class _ObatScannerViewState extends State<ObatScannerView> {
           color: const Color(0xFFE1EFE7),
           shape: const CircleBorder(),
           child: IconButton(
-            onPressed: _isProcessing || _isManualOpen
-                ? null
-                : onTap,
-            icon: Icon(
-              icon,
-              color: primaryColor,
-            ),
+            onPressed: _isProcessing || _isManualOpen ? null : onTap,
+            icon: Icon(icon, color: primaryColor),
             iconSize: 26,
             padding: const EdgeInsets.all(16),
           ),
@@ -661,13 +603,7 @@ class _ObatScannerViewState extends State<ObatScannerView> {
 
         const SizedBox(height: 8),
 
-        Text(
-          label,
-          style: GoogleFonts.poppins(
-            fontSize: 11,
-            color: textColor,
-          ),
-        ),
+        Text(label, style: TextStyle(fontSize: 11, color: textColor)),
       ],
     );
   }

@@ -1,18 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
-
 import '../../controllers/obat_controller.dart';
 import '../../models/obat_model.dart';
 
 class ObatFormView extends StatefulWidget {
   final ObatModel? obat;
 
-  const ObatFormView({
-    super.key,
-    this.obat,
-  });
+  const ObatFormView({super.key, this.obat});
 
   @override
   State<ObatFormView> createState() => _ObatFormViewState();
@@ -55,8 +50,7 @@ class _ObatFormViewState extends State<ObatFormView> {
       _satuanController.text = obat.satuan;
       _hargaController.text = obat.harga.toStringAsFixed(0);
       _stokController.text = obat.stok.toString();
-      _stokMinimumController.text =
-          obat.stokMinimum.toString();
+      _stokMinimumController.text = obat.stokMinimum.toString();
       _deskripsiController.text = obat.deskripsi;
       _tanggalKadaluarsa = obat.tanggalKadaluarsa;
     } else {
@@ -93,10 +87,7 @@ class _ObatFormViewState extends State<ObatFormView> {
         centerTitle: true,
         title: Text(
           isEdit ? 'Edit Obat' : 'Tambah Obat',
-          style: GoogleFonts.poppins(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-          ),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
         ),
       ),
 
@@ -109,13 +100,10 @@ class _ObatFormViewState extends State<ObatFormView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-
                 // HEADER
                 Text(
-                  isEdit
-                      ? 'Perbarui Data Obat'
-                      : 'Tambah Obat Baru',
-                  style: GoogleFonts.poppins(
+                  isEdit ? 'Perbarui Data Obat' : 'Tambah Obat Baru',
+                  style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
                     color: textColor,
@@ -128,7 +116,7 @@ class _ObatFormViewState extends State<ObatFormView> {
                   isEdit
                       ? 'Ubah informasi obat sesuai kebutuhan.'
                       : 'Lengkapi informasi obat di bawah ini.',
-                  style: GoogleFonts.poppins(
+                  style: TextStyle(
                     fontSize: 12,
                     color: Colors.grey.shade600,
                   ),
@@ -141,14 +129,12 @@ class _ObatFormViewState extends State<ObatFormView> {
                   title: 'Informasi Obat',
                   icon: Icons.medication_outlined,
                   children: [
-
                     _inputField(
                       label: 'Nama Obat',
                       hint: 'Contoh: Paracetamol 500 mg',
                       icon: Icons.medication_outlined,
                       textController: _namaController,
-                      validator: (value) =>
-                          _validasiWajib(value, 'Nama obat'),
+                      validator: (value) => _validasiWajib(value, 'Nama obat'),
                     ),
 
                     const SizedBox(height: 16),
@@ -158,8 +144,7 @@ class _ObatFormViewState extends State<ObatFormView> {
                       hint: 'Masukkan barcode obat',
                       icon: Icons.qr_code_2,
                       textController: _barcodeController,
-                      validator: (value) =>
-                          _validasiWajib(value, 'Barcode'),
+                      validator: (value) => _validasiWajib(value, 'Barcode'),
                     ),
 
                     const SizedBox(height: 16),
@@ -169,8 +154,7 @@ class _ObatFormViewState extends State<ObatFormView> {
                       hint: 'Contoh: Analgesik',
                       icon: Icons.category_outlined,
                       textController: _kategoriController,
-                      validator: (value) =>
-                          _validasiWajib(value, 'Kategori'),
+                      validator: (value) => _validasiWajib(value, 'Kategori'),
                     ),
 
                     const SizedBox(height: 16),
@@ -180,8 +164,7 @@ class _ObatFormViewState extends State<ObatFormView> {
                       hint: 'Contoh: Strip, Botol, Tablet',
                       icon: Icons.layers_outlined,
                       textController: _satuanController,
-                      validator: (value) =>
-                          _validasiWajib(value, 'Satuan'),
+                      validator: (value) => _validasiWajib(value, 'Satuan'),
                     ),
 
                     const SizedBox(height: 16),
@@ -193,8 +176,7 @@ class _ObatFormViewState extends State<ObatFormView> {
                       textController: _hargaController,
                       keyboardType: TextInputType.number,
                       angkaSaja: true,
-                      validator: (value) =>
-                          _validasiAngka(value, 'Harga'),
+                      validator: (value) => _validasiAngka(value, 'Harga'),
                     ),
                   ],
                 ),
@@ -206,19 +188,15 @@ class _ObatFormViewState extends State<ObatFormView> {
                   title: 'Informasi Stok',
                   icon: Icons.inventory_2_outlined,
                   children: [
-
                     _inputField(
-                      label: isEdit
-                          ? 'Stok Tersedia'
-                          : 'Stok Awal',
+                      label: isEdit ? 'Stok Tersedia' : 'Stok Awal',
                       hint: 'Masukkan jumlah stok',
                       icon: Icons.inventory_outlined,
                       textController: _stokController,
                       keyboardType: TextInputType.number,
                       angkaSaja: true,
                       readOnly: isEdit,
-                      validator: (value) =>
-                          _validasiAngka(value, 'Stok'),
+                      validator: (value) => _validasiAngka(value, 'Stok'),
                     ),
 
                     if (isEdit) ...[
@@ -226,7 +204,7 @@ class _ObatFormViewState extends State<ObatFormView> {
                       Text(
                         'Perubahan stok dilakukan melalui '
                         'fitur mutasi stok.',
-                        style: GoogleFonts.poppins(
+                        style: TextStyle(
                           fontSize: 11,
                           color: Colors.grey.shade600,
                         ),
@@ -243,10 +221,7 @@ class _ObatFormViewState extends State<ObatFormView> {
                       keyboardType: TextInputType.number,
                       angkaSaja: true,
                       validator: (value) =>
-                          _validasiAngka(
-                            value,
-                            'Stok minimum',
-                          ),
+                          _validasiAngka(value, 'Stok minimum'),
                     ),
 
                     const SizedBox(height: 16),
@@ -288,30 +263,24 @@ class _ObatFormViewState extends State<ObatFormView> {
                         foregroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      onPressed: isSaving
-                          ? null
-                          : _simpanObat,
+                      onPressed: isSaving ? null : _simpanObat,
                       icon: isSaving
                           ? const SizedBox(
                               width: 20,
                               height: 20,
-                              child:
-                                  CircularProgressIndicator(
-                                strokeWidth: 2,
-                              ),
+                              child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.save_outlined),
                       label: Text(
                         isSaving
                             ? 'Menyimpan...'
                             : isEdit
-                                ? 'Simpan Perubahan'
-                                : 'Simpan Obat',
-                        style: GoogleFonts.poppins(
+                            ? 'Simpan Perubahan'
+                            : 'Simpan Obat',
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
                         ),
@@ -330,12 +299,9 @@ class _ObatFormViewState extends State<ObatFormView> {
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: primaryColor,
-                        side: const BorderSide(
-                          color: primaryColor,
-                        ),
+                        side: const BorderSide(color: primaryColor),
                         shape: RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(14),
                         ),
                       ),
                       onPressed: controller.isSaving.value
@@ -343,9 +309,7 @@ class _ObatFormViewState extends State<ObatFormView> {
                           : () => Get.back(),
                       child: Text(
                         'Batal',
-                        style: GoogleFonts.poppins(
-                          fontWeight: FontWeight.w500,
-                        ),
+                        style: TextStyle(fontWeight: FontWeight.w500),
                       ),
                     ),
                   );
@@ -385,7 +349,7 @@ class _ObatFormViewState extends State<ObatFormView> {
               Expanded(
                 child: Text(
                   title,
-                  style: GoogleFonts.poppins(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: textColor,
@@ -420,7 +384,7 @@ class _ObatFormViewState extends State<ObatFormView> {
       children: [
         Text(
           label,
-          style: GoogleFonts.poppins(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w500,
             color: textColor,
@@ -435,30 +399,17 @@ class _ObatFormViewState extends State<ObatFormView> {
           readOnly: readOnly,
           maxLines: maxLines,
           validator: validator,
-          autovalidateMode:
-              AutovalidateMode.onUserInteraction,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           inputFormatters: angkaSaja
               ? [FilteringTextInputFormatter.digitsOnly]
               : null,
-          style: GoogleFonts.poppins(
-            fontSize: 13,
-            color: textColor,
-          ),
+          style: TextStyle(fontSize: 13, color: textColor),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: GoogleFonts.poppins(
-              fontSize: 11,
-              color: Colors.grey,
-            ),
-            prefixIcon: Icon(
-              icon,
-              color: primaryColor,
-              size: 20,
-            ),
+            hintStyle: TextStyle(fontSize: 11, color: Colors.grey),
+            prefixIcon: Icon(icon, color: primaryColor, size: 20),
             filled: true,
-            fillColor: readOnly
-                ? const Color(0xFFE5E7EB)
-                : backgroundColor,
+            fillColor: readOnly ? const Color(0xFFE5E7EB) : backgroundColor,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 14,
               vertical: 16,
@@ -469,22 +420,15 @@ class _ObatFormViewState extends State<ObatFormView> {
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: Color(0xFFE5E7EB),
-              ),
+              borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: primaryColor,
-                width: 1.5,
-              ),
+              borderSide: const BorderSide(color: primaryColor, width: 1.5),
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: Colors.red,
-              ),
+              borderSide: const BorderSide(color: Colors.red),
             ),
           ),
         ),
@@ -499,7 +443,7 @@ class _ObatFormViewState extends State<ObatFormView> {
       children: [
         Text(
           'Tanggal Kedaluwarsa (Opsional)',
-          style: GoogleFonts.poppins(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w500,
             color: textColor,
@@ -516,9 +460,7 @@ class _ObatFormViewState extends State<ObatFormView> {
             decoration: BoxDecoration(
               color: backgroundColor,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: const Color(0xFFE5E7EB),
-              ),
+              border: Border.all(color: const Color(0xFFE5E7EB)),
             ),
             child: Row(
               children: [
@@ -534,10 +476,8 @@ class _ObatFormViewState extends State<ObatFormView> {
                   child: Text(
                     _tanggalKadaluarsa == null
                         ? 'Pilih tanggal kedaluwarsa'
-                        : _formatTanggal(
-                            _tanggalKadaluarsa!,
-                          ),
-                    style: GoogleFonts.poppins(
+                        : _formatTanggal(_tanggalKadaluarsa!),
+                    style: TextStyle(
                       fontSize: 12,
                       color: _tanggalKadaluarsa == null
                           ? Colors.grey
@@ -553,16 +493,10 @@ class _ObatFormViewState extends State<ObatFormView> {
                         _tanggalKadaluarsa = null;
                       });
                     },
-                    icon: const Icon(
-                      Icons.close,
-                      size: 18,
-                    ),
+                    icon: const Icon(Icons.close, size: 18),
                   )
                 else
-                  const Icon(
-                    Icons.keyboard_arrow_down,
-                    color: primaryColor,
-                  ),
+                  const Icon(Icons.keyboard_arrow_down, color: primaryColor),
               ],
             ),
           ),
@@ -575,8 +509,7 @@ class _ObatFormViewState extends State<ObatFormView> {
   Future<void> _pilihTanggal() async {
     final tanggal = await showDatePicker(
       context: context,
-      initialDate:
-          _tanggalKadaluarsa ?? DateTime.now(),
+      initialDate: _tanggalKadaluarsa ?? DateTime.now(),
       firstDate: DateTime(1900),
       lastDate: DateTime(2100, 12, 31),
       helpText: 'Pilih Tanggal Kedaluwarsa',
@@ -628,10 +561,7 @@ class _ObatFormViewState extends State<ObatFormView> {
   }
 
   // VALIDASI INPUT WAJIB
-  String? _validasiWajib(
-    String? value,
-    String label,
-  ) {
+  String? _validasiWajib(String? value, String label) {
     if (value == null || value.trim().isEmpty) {
       return '$label wajib diisi';
     }
@@ -640,10 +570,7 @@ class _ObatFormViewState extends State<ObatFormView> {
   }
 
   // VALIDASI INPUT ANGKA
-  String? _validasiAngka(
-    String? value,
-    String label,
-  ) {
+  String? _validasiAngka(String? value, String label) {
     if (value == null || value.trim().isEmpty) {
       return '$label wajib diisi';
     }
@@ -671,16 +598,11 @@ class _ObatFormViewState extends State<ObatFormView> {
 
     // CEK DUPLIKASI BARCODE PADA DATA YANG TERSEDIA
     final barcodeSudahAda = controller.daftarObat.any(
-      (item) =>
-          item.barcode == barcode &&
-          item.id != widget.obat?.id,
+      (item) => item.barcode == barcode && item.id != widget.obat?.id,
     );
 
     if (barcodeSudahAda) {
-      Get.snackbar(
-        'Barcode Sudah Digunakan',
-        'Gunakan barcode yang berbeda.',
-      );
+      Get.snackbar('Barcode Sudah Digunakan', 'Gunakan barcode yang berbeda.');
       return;
     }
 
@@ -692,8 +614,7 @@ class _ObatFormViewState extends State<ObatFormView> {
       satuan: _satuanController.text.trim(),
       harga: double.parse(_hargaController.text),
       stok: int.parse(_stokController.text),
-      stokMinimum:
-          int.parse(_stokMinimumController.text),
+      stokMinimum: int.parse(_stokMinimumController.text),
       tanggalKadaluarsa: _tanggalKadaluarsa,
       deskripsi: _deskripsiController.text.trim(),
     );
