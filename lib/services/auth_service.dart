@@ -106,5 +106,31 @@ class AuthService {
     return profile;
   }
 
+  Future<UserModel> updateProfileName({
+    required String uid,
+    required String name,
+  }) async {
+    final cleanName = name.trim();
+    if (cleanName.isEmpty || _auth.currentUser?.uid != uid) {
+      throw StateError('Nama atau sesi tidak valid.');
+    }
+    final ref = _firestore.collection('users').doc(uid);
+
+    // Ubah hanya nama; pertahankan email dan data profil lainnya.
+    final updated = await _firestore.runTransaction<UserModel>(
+      (transaction) async {
+        final snapshot = await transaction.get(ref);
+        final data = snapshot.data();
+        if (data == null) {
+          throw StateError('Profil tidak ditemukan.');
+        }
+        transaction.update(ref, {'name': cleanName});
+        return UserModel.fromMap(uid, {...data, 'name': cleanName});
+      },
+    );
+    await _cache(updated);
+    return updated;
+  }
+
   Future<void> signOut() => _auth.signOut();
 }
