@@ -4,7 +4,9 @@ import 'package:get/get.dart';
 import '../controllers/dashboard_controller.dart';
 import '../controllers/navigation_controller.dart';
 import 'dashboard_page.dart';
-import 'placeholder_page.dart';
+import 'obat/obat_list_view.dart';
+import 'mutation_form_page.dart';
+import 'mutation_history_page.dart';
 import 'profile_page.dart';
 
 class MainPage extends GetView<NavigationController> {
@@ -12,21 +14,11 @@ class MainPage extends GetView<NavigationController> {
 
   @override
   Widget build(BuildContext context) {
-    // TODO Orang 2/3: ganti placeholder dengan halaman modul masing-masing.
     final screens = [
       const DashboardPage(),
-      const PlaceholderPage(
-        title: 'Daftar obat',
-        message: 'Modul Orang 2: CRUD data obat.',
-      ),
-      const PlaceholderPage(
-        title: 'Mutasi stok',
-        message: 'Modul Orang 3: barang masuk dan keluar.',
-      ),
-      const PlaceholderPage(
-        title: 'Riwayat',
-        message: 'Modul Orang 3: riwayat mutasi.',
-      ),
+      const ObatListView(),
+      const MutationFormPage(),
+      const MutationHistoryPage(),
       const ProfilePage(),
     ];
     return Obx(
