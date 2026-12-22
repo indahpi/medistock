@@ -49,6 +49,14 @@ class MutationHistoryPage extends StatelessWidget {
               ),
             ),
           ),
+          Obx(() {
+            final warning = controller.historyWarning.value;
+            if (warning.isEmpty) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Text(warning, textAlign: TextAlign.center),
+            );
+          }),
           Expanded(
             child: Obx(() {
               if (controller.isLoading.value && controller.mutations.isEmpty) {

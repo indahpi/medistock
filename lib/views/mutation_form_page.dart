@@ -18,6 +18,12 @@ class _MutationFormPageState extends State<MutationFormPage> {
   String _selectedType = 'IN';
 
   @override
+  void initState() {
+    super.initState();
+    _selectedType = widget.initialType == 'OUT' ? 'OUT' : 'IN';
+  }
+
+  @override
   void dispose() {
     _qtyController.dispose();
     _noteController.dispose();
@@ -68,17 +74,36 @@ class _MutationFormPageState extends State<MutationFormPage> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              if (meds.isEmpty)
+              if (controller.isMedicineLoading.value)
+                const Center(child: CircularProgressIndicator())
+              else if (controller.medicineError.value.isNotEmpty)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        Text(controller.medicineError.value),
+                        TextButton(
+                          onPressed: controller.retryMedicines,
+                          child: const Text('Coba Lagi'),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else if (meds.isEmpty)
                 const Card(
                   child: Padding(
                     padding: EdgeInsets.all(16),
                     child: Text(
-                      'Belum ada data obat di Firestore. Tambahkan obat lewat menu Orang 2 dulu.',
+                      'Belum ada data obat. Tambahkan obat melalui menu Obat terlebih dahulu.',
                     ),
                   ),
                 )
               else
                 DropdownButtonFormField<String>(
+                  key: ValueKey(selected?.id),
+                  isExpanded: true,
                   initialValue: selected?.id,
                   decoration: const InputDecoration(
                     labelText: 'Pilih Obat',
@@ -167,7 +192,12 @@ class _MutationFormPageState extends State<MutationFormPage> {
               ),
               const SizedBox(height: 20),
               FilledButton(
-                onPressed: controller.isSubmitting.value || selected == null
+                onPressed:
+                    controller.isSubmitting.value ||
+                        controller.isLoading.value ||
+                        controller.isMedicineLoading.value ||
+                        controller.medicineError.value.isNotEmpty ||
+                        selected == null
                     ? null
                     : () => _handleSubmit(controller),
                 child: controller.isSubmitting.value
