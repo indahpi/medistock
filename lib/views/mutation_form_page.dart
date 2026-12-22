@@ -4,7 +4,8 @@ import 'package:get/get.dart';
 import '../controllers/mutation_controller.dart';
 
 class MutationFormPage extends StatefulWidget {
-  const MutationFormPage({super.key});
+  final String? initialType;
+  const MutationFormPage({super.key, this.initialType});
 
   @override
   State<MutationFormPage> createState() => _MutationFormPageState();

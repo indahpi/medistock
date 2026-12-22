@@ -17,7 +17,7 @@ class DashboardService {
     try {
       final results = await Future.wait([
         user
-            .collection('medicines')
+            .collection('obat')
             .get(const GetOptions(source: Source.server)),
         user
             .collection('mutations')
@@ -76,12 +76,12 @@ class DashboardService {
     return {
       'id': doc.id,
       'ownerId': uid,
-      'name': (m['name'] ?? '').toString(),
-      'category': (m['category'] ?? '').toString(),
+      'name': (m['nama'] ?? '').toString(),
+      'category': (m['kategori'] ?? '').toString(),
       'barcode': (m['barcode'] ?? '').toString(),
-      'stock': _integer(m['stock']),
-      'minimumStock': _integer(m['minimumStock']),
-      'unit': (m['unit'] ?? '').toString(),
+      'stock': _integer(m['stok']),
+      'minimumStock': _integer(m['stokMinimum']),
+      'unit': (m['satuan'] ?? '').toString(),
       'createdAt': _timestamp(m['createdAt']),
     };
   }

@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 
 import '../models/user_model.dart';
+import '../bindings/session_binding.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
 import 'navigation_controller.dart';
@@ -50,11 +51,17 @@ class AuthController extends GetxController {
     initializing.value = true;
     profileError.value = '';
     profile.value = null;
+    if (account?.uid != user.value?.uid || account == null) {
+      SessionBinding.clear();
+    }
     user.value = account;
     try {
       if (account != null) {
         final loaded = await _service.readProfile(account.uid);
         if (generation == _generation) {
+          if (loaded?.isComplete == true) {
+            SessionBinding(account.uid).dependencies();
+          }
           profile.value = loaded;
         }
       } else {
@@ -107,14 +114,19 @@ class AuthController extends GetxController {
       ++_generation;
       initializing.value = true;
       profile.value = null;
+      SessionBinding.clear();
       user.value = account;
       profileError.value = '';
       try {
-        profile.value = await _service.saveProfile(
+        final savedProfile = await _service.saveProfile(
           user: account,
           name: name,
           pharmacyName: pharmacyName,
         );
+        if (savedProfile.isComplete) {
+          SessionBinding(account.uid).dependencies();
+        }
+        profile.value = savedProfile;
       } catch (_) {
         // Akun Auth mungkin berhasil dibuat walaupun penyimpanan profil gagal.
         // AuthGate akan meminta pengguna melengkapi profil; jangan daftar ulang.
@@ -147,11 +159,49 @@ class AuthController extends GetxController {
         pharmacyName: pharmacyName,
       );
       if (_service.currentUser?.uid == account.uid) {
+        if (newProfile.isComplete) {
+          SessionBinding(account.uid).dependencies();
+        }
         profile.value = newProfile;
         profileError.value = '';
       }
     } catch (_) {
       error.value = 'Profil gagal disimpan. Cek internet dan Rules Firestore.';
+    } finally {
+      busy.value = false;
+    }
+  }
+
+  Future<bool> updateProfileName(String name) async {
+    if (busy.value) return false;
+    final cleanName = name.trim();
+    final account = _service.currentUser;
+    final previous = profile.value;
+    error.value = '';
+    if (cleanName.isEmpty) {
+      error.value = 'Nama wajib diisi.';
+      return false;
+    }
+    if (account == null || previous?.uid != account.uid) {
+      error.value = 'Sesi tidak valid. Silakan masuk kembali.';
+      return false;
+    }
+    if (previous?.name == cleanName) return true;
+    busy.value = true;
+    try {
+      final updated = await _service.updateProfileName(
+        uid: account.uid,
+        name: cleanName,
+      );
+      if (_service.currentUser?.uid != account.uid ||
+          profile.value?.uid != account.uid) {
+        return false;
+      }
+      profile.value = updated;
+      return true;
+    } catch (_) {
+      error.value = 'Nama gagal disimpan. Periksa koneksi dan Rules Firestore.';
+      return false;
     } finally {
       busy.value = false;
     }
