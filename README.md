@@ -25,7 +25,7 @@ MediStock merupakan aplikasi mobile untuk membantu pemilik dan pengelola Apotek 
 6. Sistem memberikan peringatan apabila stok mencapai batas minimum.
 7. Pengguna dapat melihat riwayat, mengelola profil, atau logout.
 
-# Kelompok 4B
+## Kelompok 4B
 Viorenza Agustina Rahayu  3337240039
 
 Risalah Keishatora        3337340041
