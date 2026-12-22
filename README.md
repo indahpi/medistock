@@ -31,3 +31,6 @@ Viorenza Agustina Rahayu  3337240039
 Risalah Keishatora        3337340041
 
 Indah Purnamawati         3337240043
+
+## Penggunaan AI
+Sebagian kode dan dokumentasi proyek ini dibuat dengan bantuan Claude (Anthropic) sebagai asisten pemrograman. Seluruh kode sudah ditinjau, diuji, dan dipahami oleh anggota kelompok. Rinciannya dicantumkan di laporan.
