@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
+
 import '../models/stock_mutation.dart';
 
 class MutationResult {
@@ -45,38 +47,62 @@ class MedicineOption {
   });
 
   factory MedicineOption.fromSnapshot(DocumentSnapshot snap) {
-  final raw = snap.data();
-  final data = raw is Map<String, dynamic> ? raw : <String, dynamic>{};
-  final exp = data['tanggalKadaluarsa'];
-  DateTime? parsedExp;
-  if (exp is Timestamp) {
-    parsedExp = exp.toDate();
-  } else if (exp is String && exp.isNotEmpty) {
-    parsedExp = DateTime.tryParse(exp);
-  }
+    final raw = snap.data();
+    final data = raw is Map<String, dynamic> ? raw : <String, dynamic>{};
+    final exp = data['tanggalKadaluarsa'];
+    DateTime? parsedExp;
+    if (exp is Timestamp) {
+      parsedExp = exp.toDate();
+    } else if (exp is String && exp.isNotEmpty) {
+      parsedExp = DateTime.tryParse(exp);
+    }
 
-  return MedicineOption(
-    id: snap.id,
-    nama: (data['nama'] ?? '').toString(),
-    kategori: (data['kategori'] ?? '').toString(),
-    stok: (data['stok'] as num?)?.toInt() ?? 0,
-    stokMinimum: (data['stokMinimum'] as num?)?.toInt() ?? 0,
-    satuan: (data['satuan'] ?? '').toString(),
-    harga: (data['harga'] as num?) ?? 0,
-    barcode: data['barcode']?.toString(),
-    tanggalKadaluarsa: parsedExp,
-    deskripsi: data['deskripsi']?.toString(),
-  );
-}
+    return MedicineOption(
+      id: snap.id,
+      nama: (data['nama'] ?? '').toString(),
+      kategori: (data['kategori'] ?? '').toString(),
+      stok: (data['stok'] as num?)?.toInt() ?? 0,
+      stokMinimum: (data['stokMinimum'] as num?)?.toInt() ?? 0,
+      satuan: (data['satuan'] ?? '').toString(),
+      harga: (data['harga'] as num?) ?? 0,
+      barcode: data['barcode']?.toString(),
+      tanggalKadaluarsa: parsedExp,
+      deskripsi: data['deskripsi']?.toString(),
+    );
+  }
 }
 
 class MutationService {
   static const String _tableName = 'stock_mutations';
-  static const String _medicineCollection = 'medicines';
-  static const String _mutationCollection = 'stock_mutations';
+  static const String _usersCollection = 'users';
+  static const String _medicineSubcollection = 'medicines';
+  static const String _mutationSubcollection = 'mutations';
 
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
   Database? _db;
+
+  String _requireUid() {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null || uid.isEmpty) {
+      throw StateError('Sesi login tidak ditemukan. Silakan login ulang.');
+    }
+    return uid;
+  }
+
+  dynamic _medicinesCol(String uid) {
+    return _firestore
+        .collection(_usersCollection)
+        .doc(uid)
+        .collection(_medicineSubcollection);
+  }
+
+  dynamic _mutationsCol(String uid) {
+    return _firestore
+        .collection(_usersCollection)
+        .doc(uid)
+        .collection(_mutationSubcollection);
+  }
 
   Future<Database> _database() async {
     if (_db != null) return _db!;
@@ -103,8 +129,14 @@ class MutationService {
   }
 
   Stream<List<MedicineOption>> watchMedicines() {
-    return _firestore
-        .collection(_medicineCollection)
+    final uid = _auth.currentUser?.uid;
+    if (uid == null || uid.isEmpty) {
+      return Stream.error(
+        StateError('Sesi login tidak ditemukan. Silakan login ulang.'),
+      );
+    }
+
+    return _medicinesCol(uid)
         .orderBy('nama')
         .snapshots()
         .map((snap) => snap.docs.map(MedicineOption.fromSnapshot).toList());
@@ -117,8 +149,8 @@ class MutationService {
   }
 
   Future<List<StockMutation>> fetchRemoteMutations({int limit = 50}) async {
-    final snap = await _firestore
-        .collection(_mutationCollection)
+    final uid = _requireUid();
+    final snap = await _mutationsCol(uid)
         .orderBy('createdAt', descending: true)
         .limit(limit)
         .get();
@@ -168,8 +200,9 @@ class MutationService {
     }
 
     try {
-      final medRef = _firestore.collection(_medicineCollection).doc(medicineId);
-      final mutRef = _firestore.collection(_mutationCollection).doc();
+      final uid = _requireUid();
+      final medRef = _medicinesCol(uid).doc(medicineId);
+      final mutRef = _mutationsCol(uid).doc();
       final now = DateTime.now();
 
       late StockMutation savedMutation;
@@ -182,7 +215,8 @@ class MutationService {
           throw StateError('Data obat tidak ditemukan di Firestore.');
         }
 
-        final data = medSnap.data() ?? <String, dynamic>{};
+        final raw = medSnap.data();
+        final data = raw is Map<String, dynamic> ? raw : <String, dynamic>{};
         final currentStock = (data['stok'] as num?)?.toInt() ?? 0;
         minStock = (data['stokMinimum'] as num?)?.toInt() ?? 0;
         final medName = (data['nama'] ?? '').toString();
