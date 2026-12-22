@@ -3,7 +3,10 @@ import 'package:get/get.dart';
 
 import '../controllers/auth_controller.dart';
 import '../controllers/navigation_controller.dart';
-import '../bindings/mutation_binding.dart';
+import '../models/obat_model.dart';
+import '../views/obat/obat_detail_view.dart';
+import '../views/obat/obat_form_view.dart';
+import 'obat_routes.dart';
 import '../views/auth/auth_gate.dart';
 import '../views/auth/register_page.dart';
 import '../views/alert_page.dart';
@@ -46,19 +49,18 @@ class AppPages {
       page: () => const AlertPage(),
       middlewares: [_RequireSession()],
     ),
-    // TODO Orang 2/3: ganti dengan halaman aktual beserta binding modul.
+    // Route modul Orang 2, dengan pemeriksaan sesi.
+    ...ObatRoutes.pages.map((page) => page.copy(
+      middlewares: [_RequireSession()],
+    )),
     GetPage(
       name: AppRoutes.medicineDetail,
-      page: () => const PlaceholderPage(title: 'Detail obat', standalone: true),
+      page: () => ObatDetailView(obatId: Get.arguments is String ? Get.arguments as String : ''),
       middlewares: [_RequireSession()],
     ),
     GetPage(
       name: AppRoutes.medicineForm,
-      page: () => const PlaceholderPage(
-        title: 'Form obat',
-        standalone: true,
-        message: 'Modul Orang 2: tambah dan edit obat.',
-      ),
+      page: () => ObatFormView(obat: Get.arguments is ObatModel ? Get.arguments as ObatModel : null),
       middlewares: [_RequireSession()],
     ),
     GetPage(
@@ -72,22 +74,18 @@ class AppPages {
     ),
     GetPage(
       name: AppRoutes.mutation,
-      page: () => PlaceholderPage(
-        title: Get.arguments == 'out' ? 'Barang keluar' : 'Barang masuk',
-        standalone: true,
-        message: 'Modul Orang 3: form mutasi stok.',
-      ),
+      page: () => MutationFormPage(initialType: Get.arguments == 'out' ? 'OUT' : 'IN'),
       middlewares: [_RequireSession()],
     ),
     GetPage(
       name: AppRoutes.mutationForm,
       page: () => const MutationFormPage(),
-      binding: MutationBinding(),
+      middlewares: [_RequireSession()],
     ),
     GetPage(
       name: AppRoutes.mutationHistory,
       page: () => const MutationHistoryPage(),
-      binding: MutationBinding(),
+      middlewares: [_RequireSession()],
     ),
   ];
 }
@@ -95,6 +93,9 @@ class AppPages {
 class _RequireSession extends GetMiddleware {
   @override
   RouteSettings? redirect(String? route) {
+    if (!Get.isRegistered<AuthController>()) {
+      return const RouteSettings(name: AppRoutes.login);
+    }
     final auth = Get.find<AuthController>();
     if (auth.user.value == null || auth.profile.value?.isComplete != true) {
       return const RouteSettings(name: AppRoutes.login);
