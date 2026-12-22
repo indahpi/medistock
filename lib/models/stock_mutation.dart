@@ -42,12 +42,12 @@ class StockMutation {
   Map<String, dynamic> toMap() {
     return {
       'id': id,
-      'medicine_id': medicineId,
-      'medicine_name': medicineName,
+      'medicineId': medicineId,
+      'medicineName': medicineName,
       'type': type,
       'quantity': quantity,
       'note': note,
-      'created_at': createdAt.toIso8601String(),
+      'createdAt': createdAt.toIso8601String(),
     };
   }
 
@@ -59,13 +59,22 @@ class StockMutation {
 
     return StockMutation(
       id: map['id']?.toString() ?? '',
-      medicineId: map['medicine_id']?.toString() ?? '',
-      medicineName: map['medicine_name']?.toString() ?? '',
+      medicineId: (map['medicineId'] ?? map['medicine_id'])?.toString() ?? '',
+      medicineName:
+          (map['medicineName'] ?? map['medicine_name'])?.toString() ?? '',
       type: map['type']?.toString() ?? 'IN',
       quantity: parsedQty,
       note: map['note'] as String?,
-      createdAt: DateTime.tryParse(map['created_at']?.toString() ?? '') ??
-          DateTime.now(),
+      createdAt: _parseDate(
+        map['createdAt'] ?? map['created_at'] ?? map['date'],
+      ),
     );
+  }
+
+  static DateTime _parseDate(Object? value) {
+    if (value is DateTime) return value;
+    if (value is num) return DateTime.fromMillisecondsSinceEpoch(value.toInt());
+    return DateTime.tryParse(value?.toString() ?? '') ??
+        DateTime.fromMillisecondsSinceEpoch(0);
   }
 }
