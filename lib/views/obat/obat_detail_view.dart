@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
-
 import '../../controllers/obat_controller.dart';
 import '../../models/obat_model.dart';
 import 'obat_form_view.dart';
@@ -28,7 +26,7 @@ class ObatDetailView extends GetView<ObatController> {
         centerTitle: true,
         title: Text(
           'Detail Obat',
-          style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w600),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
         ),
       ),
 
@@ -155,7 +153,7 @@ class ObatDetailView extends GetView<ObatController> {
                     obat.deskripsi.isEmpty
                         ? 'Belum ada deskripsi obat.'
                         : obat.deskripsi,
-                    style: GoogleFonts.poppins(
+                    style: TextStyle(
                       fontSize: 13,
                       height: 1.6,
                       color: Colors.grey.shade700,
@@ -186,7 +184,7 @@ class ObatDetailView extends GetView<ObatController> {
                     icon: const Icon(Icons.edit_outlined),
                     label: Text(
                       'Edit Obat',
-                      style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
+                      style: TextStyle(fontWeight: FontWeight.w500),
                     ),
                   ),
                 ),
@@ -217,7 +215,7 @@ class ObatDetailView extends GetView<ObatController> {
                         : const Icon(Icons.delete_outline),
                     label: Text(
                       controller.isSaving.value ? 'Memproses...' : 'Hapus Obat',
-                      style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
+                      style: TextStyle(fontWeight: FontWeight.w500),
                     ),
                   ),
                 ),
@@ -282,7 +280,7 @@ class ObatDetailView extends GetView<ObatController> {
           Text(
             obat.nama,
             textAlign: TextAlign.center,
-            style: GoogleFonts.poppins(
+            style: TextStyle(
               fontSize: 21,
               fontWeight: FontWeight.w700,
               color: textColor,
@@ -291,10 +289,7 @@ class ObatDetailView extends GetView<ObatController> {
 
           const SizedBox(height: 4),
 
-          Text(
-            obat.kategori,
-            style: GoogleFonts.poppins(fontSize: 13, color: Colors.grey),
-          ),
+          Text(obat.kategori, style: TextStyle(fontSize: 13, color: Colors.grey)),
 
           const SizedBox(height: 12),
 
@@ -306,7 +301,7 @@ class ObatDetailView extends GetView<ObatController> {
             ),
             child: Text(
               status,
-              style: GoogleFonts.poppins(
+              style: TextStyle(
                 fontSize: 12,
                 color: statusColor,
                 fontWeight: FontWeight.w500,
@@ -340,18 +335,18 @@ class ObatDetailView extends GetView<ObatController> {
 
           const SizedBox(height: 10),
 
-          Text(title, style: GoogleFonts.poppins(fontSize: 11, color: color)),
+          Text(title, style: TextStyle(fontSize: 11, color: color)),
 
           Text(
             value,
-            style: GoogleFonts.poppins(
+            style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.w700,
               color: color,
             ),
           ),
 
-          Text(satuan, style: GoogleFonts.poppins(fontSize: 12, color: color)),
+          Text(satuan, style: TextStyle(fontSize: 12, color: color)),
         ],
       ),
     );
@@ -383,12 +378,12 @@ class ObatDetailView extends GetView<ObatController> {
             children: [
               Text(
                 label,
-                style: GoogleFonts.poppins(fontSize: 11, color: Colors.grey),
+                style: TextStyle(fontSize: 11, color: Colors.grey),
               ),
 
               Text(
                 value,
-                style: GoogleFonts.poppins(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                   color: textColor,
@@ -405,7 +400,7 @@ class ObatDetailView extends GetView<ObatController> {
   Widget _sectionTitle(String title) {
     return Text(
       title,
-      style: GoogleFonts.poppins(
+      style: TextStyle(
         fontSize: 16,
         fontWeight: FontWeight.w600,
         color: textColor,
@@ -456,13 +451,13 @@ class ObatDetailView extends GetView<ObatController> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           'Hapus Obat?',
-          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+          style: TextStyle(fontWeight: FontWeight.w600),
         ),
         content: Text(
           'Apakah Anda yakin ingin menghapus '
           '${obat.nama}? Data yang dihapus tidak '
           'dapat dikembalikan.',
-          style: GoogleFonts.poppins(fontSize: 13),
+          style: TextStyle(fontSize: 13),
         ),
         actions: [
           TextButton(

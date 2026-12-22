@@ -1,8 +1,5 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
-
 import '../../controllers/obat_controller.dart';
 import '../../models/obat_model.dart';
 import '../../routes/app_routes.dart';
@@ -28,10 +25,7 @@ class ObatListView extends GetView<ObatController> {
         elevation: 0,
         title: Text(
           'MediStock',
-          style: GoogleFonts.poppins(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-          ),
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
         ),
         actions: [
           IconButton(
@@ -39,10 +33,7 @@ class ObatListView extends GetView<ObatController> {
             onPressed: () {
               Get.toNamed(AppRoutes.scanner);
             },
-            icon: const Icon(
-              Icons.qr_code_scanner,
-              color: primaryColor,
-            ),
+            icon: const Icon(Icons.qr_code_scanner, color: primaryColor),
           ),
           const Padding(
             padding: EdgeInsets.only(right: 20),
@@ -58,11 +49,10 @@ class ObatListView extends GetView<ObatController> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               // JUDUL
               Text(
                 'Daftar Obat',
-                style: GoogleFonts.poppins(
+                style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w700,
                   color: textColor,
@@ -73,7 +63,7 @@ class ObatListView extends GetView<ObatController> {
 
               Text(
                 'Kelola persediaan obat apotek Anda.',
-                style: GoogleFonts.poppins(
+                style: TextStyle(
                   fontSize: 12,
                   color: Colors.grey.shade600,
                 ),
@@ -86,10 +76,7 @@ class ObatListView extends GetView<ObatController> {
                 final total = controller.daftarObat.length;
 
                 final stokMenipis = controller.daftarObat
-                    .where(
-                      (obat) =>
-                          obat.stok <= obat.stokMinimum,
-                    )
+                    .where((obat) => obat.stok <= obat.stokMinimum)
                     .length;
 
                 return Row(
@@ -127,12 +114,10 @@ class ObatListView extends GetView<ObatController> {
                   Expanded(
                     child: TextField(
                       onChanged: controller.cariObat,
-                      style: GoogleFonts.poppins(
-                        fontSize: 13,
-                      ),
+                      style: TextStyle(fontSize: 13),
                       decoration: InputDecoration(
                         hintText: 'Cari nama atau barcode...',
-                        hintStyle: GoogleFonts.poppins(
+                        hintStyle: TextStyle(
                           fontSize: 12,
                           color: Colors.grey,
                         ),
@@ -142,11 +127,9 @@ class ObatListView extends GetView<ObatController> {
                         ),
                         filled: true,
                         fillColor: Colors.white,
-                        contentPadding:
-                            const EdgeInsets.all(14),
+                        contentPadding: const EdgeInsets.all(14),
                         border: OutlineInputBorder(
-                          borderRadius:
-                              BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(14),
                           borderSide: BorderSide.none,
                         ),
                       ),
@@ -166,8 +149,7 @@ class ObatListView extends GetView<ObatController> {
                         elevation: 0,
                         padding: EdgeInsets.zero,
                         shape: RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(14),
                         ),
                       ),
                       onPressed: () {
@@ -188,13 +170,10 @@ class ObatListView extends GetView<ObatController> {
               // FILTER KATEGORI
               Obx(() {
                 final kategori = controller.daftarKategori;
-                final pilihan =
-                    controller.kategoriTerpilih.value;
+                final pilihan = controller.kategoriTerpilih.value;
 
                 return Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(14),
@@ -202,14 +181,12 @@ class ObatListView extends GetView<ObatController> {
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       isExpanded: true,
-                      value: kategori.contains(pilihan)
-                          ? pilihan
-                          : 'Semua',
+                      value: kategori.contains(pilihan) ? pilihan : 'Semua',
                       icon: const Icon(
                         Icons.keyboard_arrow_down,
                         color: primaryColor,
                       ),
-                      style: GoogleFonts.poppins(
+                      style: TextStyle(
                         fontSize: 13,
                         color: textColor,
                       ),
@@ -217,9 +194,7 @@ class ObatListView extends GetView<ObatController> {
                         return DropdownMenuItem<String>(
                           value: item,
                           child: Text(
-                            item == 'Semua'
-                                ? 'Semua Kategori'
-                                : item,
+                            item == 'Semua' ? 'Semua Kategori' : item,
                           ),
                         );
                       }).toList(),
@@ -237,12 +212,11 @@ class ObatListView extends GetView<ObatController> {
 
               // JUDUL DAFTAR
               Row(
-                mainAxisAlignment:
-                    MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
                     'Persediaan Obat',
-                    style: GoogleFonts.poppins(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                     ),
@@ -251,7 +225,7 @@ class ObatListView extends GetView<ObatController> {
                   Obx(
                     () => Text(
                       '${controller.obatTersaring.length} produk',
-                      style: GoogleFonts.poppins(
+                      style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey,
                       ),
@@ -267,9 +241,7 @@ class ObatListView extends GetView<ObatController> {
                 child: Obx(() {
                   if (controller.isLoading.value) {
                     return const Center(
-                      child: CircularProgressIndicator(
-                        color: primaryColor,
-                      ),
+                      child: CircularProgressIndicator(color: primaryColor),
                     );
                   }
 
@@ -290,14 +262,11 @@ class ObatListView extends GetView<ObatController> {
                           Text(
                             controller.errorMessage.value,
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.poppins(
-                              fontSize: 13,
-                            ),
+                            style: TextStyle(fontSize: 13),
                           ),
 
                           TextButton(
-                            onPressed:
-                                controller.dengarkanDaftarObat,
+                            onPressed: controller.dengarkanDaftarObat,
                             child: const Text('Coba Lagi'),
                           ),
                         ],
@@ -325,7 +294,7 @@ class ObatListView extends GetView<ObatController> {
                             controller.daftarObat.isEmpty
                                 ? 'Belum ada data obat'
                                 : 'Obat tidak ditemukan',
-                            style: GoogleFonts.poppins(
+                            style: TextStyle(
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -337,7 +306,7 @@ class ObatListView extends GetView<ObatController> {
                                 ? 'Tambahkan obat pertama Anda.'
                                 : 'Coba kata kunci atau kategori lain.',
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.poppins(
+                            style: TextStyle(
                               fontSize: 12,
                               color: Colors.grey,
                             ),
@@ -349,9 +318,7 @@ class ObatListView extends GetView<ObatController> {
 
                   // MENAMPILKAN LIST OBAT
                   return ListView.builder(
-                    padding: const EdgeInsets.only(
-                      bottom: 90,
-                    ),
+                    padding: const EdgeInsets.only(bottom: 90),
                     itemCount: daftar.length,
                     itemBuilder: (context, index) {
                       return _obatCard(daftar[index]);
@@ -375,9 +342,7 @@ class ObatListView extends GetView<ObatController> {
         icon: const Icon(Icons.add),
         label: Text(
           'Tambah Obat',
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w500,
-          ),
+          style: TextStyle(fontWeight: FontWeight.w500),
         ),
       ),
     );
@@ -400,30 +365,20 @@ class ObatListView extends GetView<ObatController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            icon,
-            color: color,
-            size: 24,
-          ),
+          Icon(icon, color: color, size: 24),
 
           const SizedBox(height: 10),
 
           Text(
             value,
-            style: GoogleFonts.poppins(
+            style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w700,
               color: color,
             ),
           ),
 
-          Text(
-            title,
-            style: GoogleFonts.poppins(
-              fontSize: 12,
-              color: color,
-            ),
-          ),
+          Text(title, style: TextStyle(fontSize: 12, color: color)),
         ],
       ),
     );
@@ -432,40 +387,35 @@ class ObatListView extends GetView<ObatController> {
   // WIDGET KARTU OBAT
   Widget _obatCard(ObatModel obat) {
     final bool stokHabis = obat.stok == 0;
-    final bool stokMenipis =
-        obat.stok <= obat.stokMinimum;
+    final bool stokMenipis = obat.stok <= obat.stokMinimum;
 
     final String status = stokHabis
         ? 'Stok Habis'
         : stokMenipis
-            ? 'Stok Menipis'
-            : 'Stok Aman';
+        ? 'Stok Menipis'
+        : 'Stok Aman';
 
     final Color statusColor = stokHabis
         ? const Color(0xFFDC2626)
         : stokMenipis
-            ? const Color(0xFFA16207)
-            : primaryColor;
+        ? const Color(0xFFA16207)
+        : primaryColor;
 
     final Color statusBackground = stokHabis
         ? const Color(0xFFFEE2E2)
         : stokMenipis
-            ? const Color(0xFFFFF3D6)
-            : const Color(0xFFE8F5EE);
+        ? const Color(0xFFFFF3D6)
+        : const Color(0xFFE8F5EE);
 
     return Card(
       color: Colors.white,
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () {
-          Get.to(
-            () => ObatDetailView(obatId: obat.id),
-          );
+          Get.to(() => ObatDetailView(obatId: obat.id));
         },
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -478,8 +428,7 @@ class ObatListView extends GetView<ObatController> {
                     height: 48,
                     decoration: BoxDecoration(
                       color: const Color(0xFFE8F5EE),
-                      borderRadius:
-                          BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
                       Icons.medication_outlined,
@@ -491,12 +440,11 @@ class ObatListView extends GetView<ObatController> {
 
                   Expanded(
                     child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           obat.nama,
-                          style: GoogleFonts.poppins(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: textColor,
@@ -505,7 +453,7 @@ class ObatListView extends GetView<ObatController> {
 
                         Text(
                           obat.kategori,
-                          style: GoogleFonts.poppins(
+                          style: TextStyle(
                             fontSize: 11,
                             color: Colors.grey,
                           ),
@@ -514,32 +462,25 @@ class ObatListView extends GetView<ObatController> {
                     ),
                   ),
 
-                  const Icon(
-                    Icons.chevron_right,
-                    color: Colors.grey,
-                  ),
+                  const Icon(Icons.chevron_right, color: Colors.grey),
                 ],
               ),
 
               const SizedBox(height: 10),
 
-              const Divider(
-                color: Color(0xFFEEEEEE),
-              ),
+              const Divider(color: Color(0xFFEEEEEE)),
 
               const SizedBox(height: 8),
 
               Row(
-                mainAxisAlignment:
-                    MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Stok tersedia',
-                        style: GoogleFonts.poppins(
+                        style: TextStyle(
                           fontSize: 10,
                           color: Colors.grey,
                         ),
@@ -547,7 +488,7 @@ class ObatListView extends GetView<ObatController> {
 
                       Text(
                         '${obat.stok} ${obat.satuan}',
-                        style: GoogleFonts.poppins(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
@@ -562,12 +503,11 @@ class ObatListView extends GetView<ObatController> {
                     ),
                     decoration: BoxDecoration(
                       color: statusBackground,
-                      borderRadius:
-                          BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       status,
-                      style: GoogleFonts.poppins(
+                      style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w500,
                         color: statusColor,
